@@ -1,0 +1,30 @@
+<header class="bg-dark text-white p-0 mb-4" th:fragment="header">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+                <img th:src="@{/anh.jpg}" alt="My Photo" class="rounded-circle me-2" style="width:40px; height:40px;">
+                <span th:text="${title}">Quản lý ...</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Trang Chủ</a>
+                    </li>
+                    <li class="nav-item" th:if="${#httpServletRequest?.requestURI != '/login'}">
+                        <a class="nav-link" th:href="@{/videos}">Sản phẩm</a>
+                    </li>
+                    <li class="nav-item" th:if="${#httpServletRequest?.requestURI != '/login'}">
+                        <a class="nav-link" th:href="@{/login}">Đăng nhập</a>
+                    </li>
+           
+                    <li class="nav-item" th:if="${session.user != null and session.user.admin and #httpServletRequest?.requestURI != '/login'}">
+                        <a class="nav-link" th:href="@{/admin/videos}">Trang quản trị</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

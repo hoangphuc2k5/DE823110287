@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/layout}">
+<head>
+    <title>Trang chủ</title>
+</head>
+<body>
+<main layout:fragment="content">
+    <div class="container mt-5">
+        <h2>
+            <span th:if="${session.user.admin}" th:text="'Chào admin ' + (${session.user.fullname != null ? session.user.fullname : session.user.username})"></span>
+            <span th:if="${!session.user.admin}" th:text="'Chào ' + (${session.user.fullname != null ? session.user.fullname : session.user.username})"></span>
+        </h2>
+        <p th:if="${session.user.admin}" style="color: red; font-weight: bold;">trang quản trị</p>
+        <p>Bạn đã đăng nhập thành công.</p>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/layout}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>List Video</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- ✅ Nội dung chính -->
+<div class="container mt-5" layout:fragment="content">
+    <div class="card shadow rounded-3">
+        <!-- Header -->
+        <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
+            <h3 class="mb-0"><i class="fas fa-video me-2"></i> List Video</h3>
+            <div>
+                <a th:href="@{/admin/videos/add}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Add
+                </a>
+                <a th:href="@{/admin/videos/search}" class="btn btn-info btn-sm">
+                    <i class="fas fa-search"></i> Search
+                </a>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+            <!-- Message -->
+            <div th:if="${message != null}" class="alert alert-primary" role="alert">
+                <i class="fas fa-info-circle"></i> <span th:text="${message}"></span>
+            </div>
+
+            <!-- Search Form -->
+            <div class="row mb-3">
+                <div class="col-md-10">
+                    <form th:action="@{/admin/videos/search}" method="get" class="d-flex">
+                        <div class="input-group">
+                            <select name="type" class="form-select" style="max-width: 120px;">
+                                <option value="title" th:selected="${searchType == 'title'}">Title</option>
+                                <option value="description" th:selected="${searchType == 'description'}">Description</option>
+                                <option value="category" th:selected="${searchType == 'category'}">Category</option>
+                            </select>
+                            <input type="text" class="form-control" name="keyword" 
+                                   th:value="${keyword != null ? keyword : ''}"
+                                   placeholder="Search videos..." th:if="${searchType != 'category'}">
+                            <select name="categoryId" class="form-select" th:if="${searchType == 'category'}">
+                                <option value="">Select Category</option>
+                                <option th:each="cat : ${categories}" 
+                                        th:value="${cat.id}" 
+                                        th:text="${cat.categoryName}"
+                                        th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
+                                </option>
+                            </select>
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <a th:href="@{/admin/videos}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Search Results Info -->
+            <div th:if="${keyword != null or selectedCategoryId != null}" class="alert alert-info" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                <span th:if="${searchType == 'category' and selectedCategoryId != null}">
+                    Search results by category - Found <span th:text="${totalElements}"></span> videos
+                </span>
+                <span th:if="${searchType != 'category' and keyword != null}">
+                    Search results for: "<span th:text="${keyword}"></span>" by <span th:text="${searchType}"></span> - Found <span th:text="${totalElements}"></span> videos
+                </span>
+            </div>
+
+            <!-- Pagination Info -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <span class="text-muted">
+                            Showing <span th:text="${currentPage * size + 1}"></span> to 
+                            <span th:text="${currentPage * size + videos.size()}"></span> of 
+                            <span th:text="${totalElements}"></span> entries
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="text-muted">
+                        Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Poster</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Views</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="video : ${videos}">
+                        <!-- Poster -->
+                        <td>
+                            <img th:if="${video.poster != null and !#strings.isEmpty(video.poster)}"
+                                 th:src="${video.poster}" alt="Poster"
+                                 class="img-thumbnail"
+                                 style="width: 80px; height: 60px; object-fit: cover;">
+                            <span th:if="${video.poster == null or #strings.isEmpty(video.poster)}"
+                                  class="text-muted fst-italic">No poster</span>
+                        </td>
+
+                        <!-- Title -->
+                        <td>
+                            <strong th:text="${video.title}"></strong>
+                        </td>
+
+                        <!-- Category -->
+                        <td>
+                            <span th:if="${video.category != null}" th:text="${video.category.categoryName}"></span>
+                            <span th:if="${video.category == null}" class="text-muted">N/A</span>
+                        </td>
+
+                        <!-- Views -->
+                        <td th:text="${video.views}"></td>
+
+                        <!-- Status -->
+                        <td>
+                            <span th:if="${video.active}" class="badge bg-success">Active</span>
+                            <span th:if="${!video.active}" class="badge bg-secondary">Inactive</span>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="text-center">
+                            <a th:href="@{/admin/videos/edit/{id}(id=${video.videoId})}"
+                               class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a th:href="@{/admin/videos/delete/{id}(id=${video.videoId})}"
+                               class="btn btn-sm btn-outline-danger delete-btn" title="Delete"
+                               data-id="${video.videoId}"
+                               data-name="${video.title}">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <!-- No data message -->
+                    <tr th:if="${videos == null or videos.isEmpty()}">
+                        <td colspan="6" class="text-center text-muted">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span th:if="${keyword != null or selectedCategoryId != null}">No videos found matching your search criteria</span>
+                            <span th:if="${keyword == null and selectedCategoryId == null}">No videos available</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages > 1}" class="d-flex justify-content-center mt-4">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        <!-- Previous button -->
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link" 
+                               th:href="@{/admin/videos(page=${currentPage - 1}, size=${size})}"
+                               th:if="${keyword == null and selectedCategoryId == null and currentPage > 0}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                            <a class="page-link" 
+                               th:href="@{/admin/videos/search(keyword=${keyword}, type=${searchType}, categoryId=${selectedCategoryId}, page=${currentPage - 1}, size=${size})}"
+                               th:if="${(keyword != null or selectedCategoryId != null) and currentPage > 0}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                            <span class="page-link" th:if="${currentPage == 0}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </span>
+                        </li>
+
+                        <!-- Page numbers -->
+                        <li th:each="pageNum : ${#numbers.sequence(0, totalPages - 1)}" 
+                            class="page-item" 
+                            th:classappend="${pageNum == currentPage} ? 'active'">
+                            <a class="page-link" 
+                               th:href="@{/admin/videos(page=${pageNum}, size=${size})}"
+                               th:text="${pageNum + 1}"
+                               th:if="${keyword == null and selectedCategoryId == null}">
+                            </a>
+                            <a class="page-link" 
+                               th:href="@{/admin/videos/search(keyword=${keyword}, type=${searchType}, categoryId=${selectedCategoryId}, page=${pageNum}, size=${size})}"
+                               th:text="${pageNum + 1}"
+                               th:if="${keyword != null or selectedCategoryId != null}">
+                            </a>
+                        </li>
+
+                        <!-- Next button -->
+                        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                            <a class="page-link" 
+                               th:href="@{/admin/videos(page=${currentPage + 1}, size=${size})}"
+                               th:if="${keyword == null and selectedCategoryId == null and currentPage < totalPages - 1}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                            <a class="page-link" 
+                               th:href="@{/admin/videos/search(keyword=${keyword}, type=${searchType}, categoryId=${selectedCategoryId}, page=${currentPage + 1}, size=${size})}"
+                               th:if="${(keyword != null or selectedCategoryId != null) and currentPage < totalPages - 1}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                            <span class="page-link" th:if="${currentPage == totalPages - 1}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </span>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle delete button clicks using event delegation
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.delete-btn')) {
+            e.preventDefault();
+            const deleteBtn = e.target.closest('.delete-btn');
+            const videoId = deleteBtn.getAttribute('data-id');
+            const videoTitle = deleteBtn.getAttribute('data-name');
+            
+            if (confirm('Are you sure you want to delete video "' + videoTitle + '"?')) {
+                window.location.href = deleteBtn.href;
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
